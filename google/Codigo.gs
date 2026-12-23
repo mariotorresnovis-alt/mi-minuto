@@ -1,4 +1,4 @@
-// Mi minuto: puente privado entre la app y tu Google Calendar.
+// Cafelillo: puente privado entre la app y tu Google Calendar.
 // Se ejecuta en tu cuenta. Sin la clave que crea instalar(), no responde nada.
 var APP = 'https://mariotorresnovis-alt.github.io/mi-minuto/';
 
@@ -8,14 +8,14 @@ function instalar() {
   calendarios_();
   var a = new Date(), b = new Date(a.getTime() + 15 * 60000);
   Calendar.Events.insert({
-    summary: 'Mi minuto: abre tu enlace',
+    summary: 'Cafelillo: abre tu enlace',
     description: 'Abre este enlace en cada aparato para conectar la app. Es solo para ti: no lo compartas. Después puedes borrar este evento.\n\n' + APP + '#' + p.getProperty('CLAVE'),
     start: { dateTime: a.toISOString() }, end: { dateTime: b.toISOString() }
   }, 'primary');
-  console.log('Listo. Busca en tu Google Calendar de hoy el evento "Mi minuto: abre tu enlace".');
+  console.log('Listo. Busca en tu Google Calendar de hoy el evento "Cafelillo: abre tu enlace".');
 }
 
-function doGet() { return ContentService.createTextOutput('Mi minuto'); }
+function doGet() { return ContentService.createTextOutput('Cafelillo'); }
 
 function doPost(e) {
   var r;

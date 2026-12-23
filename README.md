@@ -1,3 +1,3 @@
-# Mi minuto
+# Cafelillo
 
-Tu día, organizado en un minuto.
+Tu día, organizado en lo que dura un café.

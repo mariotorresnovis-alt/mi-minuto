@@ -2,10 +2,10 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Mi minuto</title>
-<meta name="description" content="Tu día, organizado en un minuto.">
+<title>Cafelillo</title>
+<meta name="description" content="Tu día, organizado en lo que dura un café.">
 <meta name="robots" content="noindex">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mi minuto"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Cafelillo"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0e0f12" media="(prefers-color-scheme:dark)">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="cafe-180.png"><link rel="icon" href="cafe-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -125,7 +125,7 @@ form input{width:100%;min-height:52px;border:2px solid transparent;border-radius
 {
 const L=k=>{try{return JSON.parse(localStorage.getItem('mm:'+k))}catch{return null}},W=(k,v)=>{try{localStorage.setItem('mm:'+k,JSON.stringify(v))}catch{}};
 const LOCAL=!window.MM_API;window.MM_LOCAL=LOCAL;const CL=/([0-9a-f]{64})\s*$/i;let KEY=CL.exec(location.hash)?.[1]||L('key');if(KEY)W('key',KEY);
-const gate=msg=>{if(document.getElementById('gate'))return;const g=document.createElement('form');g.id='gate';g.innerHTML='<h2>Conecta tu calendario</h2><p></p><input id="gk" aria-label="Tu enlace" autocomplete="off" autocapitalize="off" placeholder="Pega aquí tu enlace"><button class="big">Conectar</button>';g.querySelector('p').textContent=msg||'Abre tu Google Calendar, busca hoy «Mi minuto: abre tu enlace», copia el enlace y pégalo aquí. Solo se hace una vez.';g.onsubmit=e=>{e.preventDefault();const m=CL.exec(g.querySelector('input').value.trim());if(!m){g.querySelector('p').textContent='Ese enlace no está completo. Cópialo entero.';return}W('key',m[1]);try{history.replaceState(null,'',location.pathname)}catch{}location.reload()};document.body.append(g)};
+const gate=msg=>{if(document.getElementById('gate'))return;const g=document.createElement('form');g.id='gate';g.innerHTML='<h2>Conecta tu calendario</h2><p></p><input id="gk" aria-label="Tu enlace" autocomplete="off" autocapitalize="off" placeholder="Pega aquí tu enlace"><button class="big">Conectar</button>';g.querySelector('p').textContent=msg||'Abre tu Google Calendar, busca hoy «Cafelillo: abre tu enlace», copia el enlace y pégalo aquí. Solo se hace una vez.';g.onsubmit=e=>{e.preventDefault();const m=CL.exec(g.querySelector('input').value.trim());if(!m){g.querySelector('p').textContent='Ese enlace no está completo. Cópialo entero.';return}W('key',m[1]);try{history.replaceState(null,'',location.pathname)}catch{}location.reload()};document.body.append(g)};
 const post=async(op,d={})=>{if(LOCAL)return{};let r;try{r=await fetch(window.MM_API,{method:'POST',body:JSON.stringify({k:KEY,op,...d}),signal:AbortSignal.timeout(45000)});r=await r.json()}catch(e){throw{code:navigator.onLine===false?'offline':'server_unavailable'}}if(r.e){if(r.e==='bad_key'){try{localStorage.removeItem('mm:key')}catch{}gate('Este enlace ya no vale. Pega el que tienes en Google Calendar.')}throw{code:r.e,message:r.m}}return r.d};
 // Datos: copia en el aparato y original en tu cuenta de Google
 let store=L('store')||{},synced=LOCAL;const subs=new Set(),busy={},cp=v=>JSON.parse(JSON.stringify(v)),keep=()=>W('store',store),tell=()=>subs.forEach(f=>f());
