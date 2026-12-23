@@ -46,6 +46,7 @@ var OPS = {
   },
   create: function (q) { return corto_(Calendar.Events.insert(q.ev, q.cal, { sendUpdates: 'none' })); },
   update: function (q) { return corto_(Calendar.Events.patch(q.ev, q.cal, q.id, { sendUpdates: 'none' })); },
+  move: function (q) { return corto_(Calendar.Events.move(q.cal, q.id, q.to, { sendUpdates: 'none' })); },
   remove: function (q) { Calendar.Events.remove(q.cal, q.id, { sendUpdates: 'none' }); return {}; },
   all: function () {
     var p = PropertiesService.getUserProperties().getProperties(), o = {};
@@ -55,7 +56,7 @@ var OPS = {
   set: function (q) { return guardar_(q.path, function () { return q.v; }); },
   merge: function (q) { return guardar_(q.path, function (v) { if (!v) throw new Error('no existe'); return unir_(v, q.v); }); },
   del: function (q) { ruta_(q.path); PropertiesService.getUserProperties().deleteProperty(q.path); return {}; },
-  cals: function () { return { nuevo: calendarios_() }; }
+  cals: function () { return { nuevo: calendarios_(), v: 2 }; }
 };
 
 var RUTA = /^(days|someday|config)\/[\w-]{1,60}$/;
