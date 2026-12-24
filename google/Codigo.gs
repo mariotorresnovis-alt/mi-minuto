@@ -56,8 +56,44 @@ var OPS = {
   set: function (q) { return guardar_(q.path, function () { return q.v; }); },
   merge: function (q) { return guardar_(q.path, function (v) { if (!v) throw new Error('no existe'); return unir_(v, q.v); }); },
   del: function (q) { ruta_(q.path); PropertiesService.getUserProperties().deleteProperty(q.path); return {}; },
-  cals: function () { return { nuevo: calendarios_(), v: 2 }; }
+  cals: function () { return { nuevo: calendarios_(), v: 3 }; },
+  fotos: function () {
+    var c = carpeta_(), dias = [], t;
+    do {
+      var r = Drive.Files.list({ q: "'" + c + "' in parents and trashed = false", fields: 'nextPageToken, files(name)', pageSize: 1000, pageToken: t });
+      (r.files || []).forEach(function (f) { var m = /^(\d{4}-\d\d-\d\d)\.jpg$/.exec(f.name); if (m && dias.indexOf(m[1]) < 0) dias.push(m[1]); });
+      t = r.nextPageToken;
+    } while (t);
+    return { dias: dias };
+  },
+  foto: function (q) {
+    dia_(q.d); if (typeof q.b !== 'string' || q.b.length > 4e6) throw new Error('foto');
+    var b = Utilities.newBlob(Utilities.base64Decode(q.b), 'image/jpeg', q.d + '.jpg'), l = LockService.getUserLock(); l.waitLock(30000);
+    try {
+      var id = buscar_(q.d);
+      if (id) Drive.Files.update({}, id, b); else Drive.Files.create({ name: q.d + '.jpg', parents: [carpeta_()] }, b);
+      return {};
+    } finally { l.releaseLock(); }
+  },
+  fotoVer: function (q) {
+    dia_(q.d); var id = buscar_(q.d); if (!id) throw new Error('no existe');
+    return { b: Utilities.base64Encode(UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + id + '?alt=media', { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() } }).getContent()) };
+  },
+  fotoQuitar: function (q) { dia_(q.d); var id = buscar_(q.d); if (id) Drive.Files.update({ trashed: true }, id); return {}; }
 };
+
+// Fotos: una por día, en la carpeta "Cafelillo fotos" de tu Drive. El permiso solo alcanza a los archivos que crea esta app.
+function dia_(d) { if (!/^\d{4}-\d\d-\d\d$/.test(d)) throw new Error('dia'); }
+function carpeta_() {
+  var p = PropertiesService.getUserProperties(), id = p.getProperty('carpeta');
+  if (id) try { if (!Drive.Files.get(id, { fields: 'id, trashed' }).trashed) return id; } catch (x) {}
+  id = Drive.Files.create({ name: 'Cafelillo fotos', mimeType: 'application/vnd.google-apps.folder' }).id;
+  p.setProperty('carpeta', id); return id;
+}
+function buscar_(d) {
+  var r = Drive.Files.list({ q: "'" + carpeta_() + "' in parents and trashed = false and name = '" + d + ".jpg'", fields: 'files(id)', pageSize: 1 });
+  return r.files && r.files.length ? r.files[0].id : null;
+}
 
 var RUTA = /^(days|someday|config)\/[\w-]{1,60}$/;
 function ruta_(p) { if (!RUTA.test(p)) throw new Error('ruta'); }
