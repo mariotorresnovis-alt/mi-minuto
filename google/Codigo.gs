@@ -83,18 +83,21 @@ function corto_(e) {
 // Elige solo los calendarios tuyos que usas y añade los nuevos de cada cuatrimestre.
 function calendarios_() {
   var p = PropertiesService.getUserProperties(), c = JSON.parse(p.getProperty('config/main') || '{}'), cals = c.cals || [{ id: 'primary', name: 'Principal', area: 'vida' }], n = 0, t, now = Date.now();
+  var h = p.getProperty('vistos'), vistos = h ? JSON.parse(h) : null, todos = [];
   do {
     var r = Calendar.CalendarList.list({ pageToken: t, maxResults: 250 });
     (r.items || []).forEach(function (x) {
       if (x.primary || x.accessRole !== 'owner' || /classroom|#holiday|#contacts|birthday/i.test(x.id) || cals.some(function (y) { return y.id === x.id; })) return;
+      var hu = x.id.slice(0, 10), nuevo = vistos && vistos.indexOf(hu) < 0; todos.push(hu);
       try {
         var v = Calendar.Events.list(x.id, { timeMin: new Date(now - 45 * 864e5).toISOString(), timeMax: new Date(now + 60 * 864e5).toISOString(), maxResults: 1, singleEvents: true });
-        if (!(v.items || []).length) return;
+        if (!nuevo && !(v.items || []).length) return;
       } catch (z) { return; }
       var s = String(x.summary || '').trim();
-      cals.push({ id: x.id, name: s, area: /gym|gimnasio|deporte|entren/i.test(s) ? 'cuerpo' : /free|libre|ocio/i.test(s) ? 'libre' : /famil|amig/i.test(s) ? 'gente' : /proyect|project/i.test(s) ? 'proyectos' : 'estudio' }); n++;
+      cals.push({ id: x.id, name: s, area: /gym|gimnasio|deporte|entren/i.test(s) ? 'cuerpo' : /free|libre|ocio/i.test(s) ? 'libre' : /famil|amig/i.test(s) ? 'gente' : /proyect|project|^20\s?s$|app|startup|negocio|trabajo/i.test(s) ? 'proyectos' : 'estudio' }); n++;
     });
     t = r.nextPageToken;
   } while (t);
+  p.setProperty('vistos', JSON.stringify(todos));
   c.cals = cals; p.setProperty('config/main', JSON.stringify(c)); return n;
 }
