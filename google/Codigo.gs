@@ -94,7 +94,7 @@ function calendarios_() {
         if (!nuevo && !(v.items || []).length) return;
       } catch (z) { return; }
       var s = String(x.summary || '').trim();
-      cals.push({ id: x.id, name: s, area: /gym|gimnasio|deporte|entren/i.test(s) ? 'cuerpo' : /free|libre|ocio/i.test(s) ? 'libre' : /famil|amig/i.test(s) ? 'gente' : /proyect|project|^20\s?s$|app|startup|negocio|trabajo/i.test(s) ? 'proyectos' : 'estudio' }); n++;
+      cals.push({ id: x.id, name: s, area: /gym|gimnasio|deporte|entren/i.test(s) ? 'cuerpo' : /free|libre|ocio/i.test(s) ? 'libre' : /famil|amig|gente|pareja/i.test(s) ? 'gente' : /proyect|project|^20\s?s$|app|startup|negocio|trabajo/i.test(s) ? 'proyectos' : 'estudio' }); n++;
     });
     t = r.nextPageToken;
   } while (t);
